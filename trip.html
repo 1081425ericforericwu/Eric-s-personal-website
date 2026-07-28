@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eric Wu — Yellowstone Trip</title>
+<style>
+
+  :root{
+    --ivory: #FFF6E9;
+    --ink: #241E33;
+    --court: #1E9E6B;
+    --clay: #FF6B4A;
+    --brass: #FFB627;
+    --hairline: #C9B8D8;
+    --ivory-dim: #FFE8D6;
+    --sky: #5EC8F2;
+    --pink: #FF8FB1;
+    --lilac: #B48CE0;
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+
+  body{
+    margin:0;
+    background: linear-gradient(160deg, #FFC98C 0%, #FF9A76 25%, #3DB4E8 60%, #8B5FBF 100%);
+    background-attachment: fixed;
+    color:var(--ink);
+    font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+
+  a{ color:inherit; text-decoration:none; }
+
+  .wrap{
+    max-width:960px;
+    margin:0 auto;
+    padding:0 28px 40px 28px;
+  }
+
+  /* ---------- Site nav (tabs) ---------- */
+
+  .site-nav{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    padding:28px 0 8px 0;
+  }
+
+  .site-nav a{
+    font-family: 'Courier New', ui-monospace, Menlo, monospace;
+    font-size:12px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    padding:9px 16px;
+    border-radius:999px;
+    background:rgba(255,253,248,0.55);
+    border:2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--hairline);
+    transition: transform 0.12s ease;
+  }
+
+  .site-nav a:hover{ transform:translateY(-2px); }
+
+  .site-nav a.active{
+    background:var(--ink);
+    color:#FFFDF8;
+    border-color:var(--ink);
+  }
+
+  /* ---------- Page header ---------- */
+
+  .page-head{
+    padding:28px 0 8px 0;
+    border-bottom:1px solid var(--hairline);
+    margin-bottom:40px;
+  }
+
+  .page-num{
+    font-family: 'Courier New', ui-monospace, Menlo, monospace;
+    font-size:12px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--court);
+    margin:0 0 10px 0;
+  }
+
+  .page-title{
+    font-size:clamp(34px, 6vw, 56px);
+    line-height:1;
+    margin:0 0 24px 0;
+    font-weight:400;
+  }
+
+  /* ---------- Hero (index page) ---------- */
+
+  .hero-grid{
+    display:grid;
+    grid-template-columns: 1fr 220px;
+    gap:36px;
+    align-items:center;
+  }
+
+  .hero-photo{
+    width:100%;
+    aspect-ratio: 3 / 4;
+    object-fit:cover;
+    border-radius:14px;
+    border:4px solid #FFFDF8;
+    box-shadow: 5px 5px 0 var(--hairline);
+  }
+
+  @media (max-width:600px){
+    .hero-grid{ grid-template-columns: 1fr; }
+    .hero-photo{ max-width:220px; aspect-ratio: 3 / 4; justify-self:start; }
+  }
+
+  h1.name{
+    font-size:clamp(48px, 9vw, 96px);
+    line-height:0.95;
+    margin:0 0 20px 0;
+    letter-spacing:-0.01em;
+    font-weight:400;
+  }
+  h1.name em{ font-style:italic; color:var(--clay); }
+
+  p.tagline{
+    font-size:clamp(17px, 2.4vw, 21px);
+    max-width:520px;
+    line-height:1.55;
+    color:#3d382f;
+    margin:0 0 32px 0;
+  }
+  p.tagline strong{ color:var(--ink); font-weight:700; }
+
+  /* ---------- Signature strip ---------- */
+
+  .signature{ width:100%; display:block; margin: 8px 0 4px 0; }
+  .signature-caption{
+    display:flex; justify-content:space-between;
+    font-family: 'Courier New', ui-monospace, Menlo, monospace;
+    font-size:11px; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--hairline);
+    padding-bottom:40px; border-bottom:1px solid var(--hairline); margin-bottom:40px;
+  }
+  .keyline{ stroke-dasharray:1400; stroke-dashoffset:1400; animation:draw 1.8s ease-out forwards; }
+  @media (prefers-reduced-motion: reduce){ .keyline{ animation:none; stroke-dashoffset:0; } }
+  @keyframes draw{ to{ stroke-dashoffset:0; } }
+
+  /* ---------- Table of contents (index page) ---------- */
+
+  .toc{
+    list-style:none;
+    margin:0 0 48px 0;
+    padding:0;
+    border-top:1px solid var(--hairline);
+  }
+  .toc li{
+    border-bottom:1px solid var(--hairline);
+  }
+  .toc a{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    padding:16px 4px;
+    font-size:19px;
+  }
+  .toc a:hover .toc-title{ color:var(--clay); }
+  .toc-num{
+    font-family:'Courier New', ui-monospace, Menlo, monospace;
+    font-size:13px;
+    color:var(--court);
+    margin-right:16px;
+    flex:0 0 auto;
+  }
+  .toc-title{ flex:1; }
+  .toc-page{
+    font-family:'Courier New', ui-monospace, Menlo, monospace;
+    font-size:13px;
+    color:var(--hairline);
+    flex:0 0 auto;
+  }
+
+  /* ---------- Content sections ---------- */
+
+  section.hobby{
+    display:grid;
+    grid-template-columns: 1fr 148px;
+    gap:32px;
+    align-items:start;
+  }
+
+  .hobby-label{
+    font-family: Georgia, serif;
+    font-size:clamp(28px, 5vw, 40px);
+    margin:0 0 16px 0;
+    display:flex; align-items:center; gap:14px;
+  }
+  .hobby-icon{ flex:0 0 auto; }
+
+  .content p{
+    font-size:17px;
+    line-height:1.7;
+    color:#3d382f;
+    max-width:56ch;
+    margin:0;
+  }
+
+  .stat-badge{
+    justify-self:end;
+    border:2px solid var(--ink);
+    border-radius:12px;
+    padding:14px 10px;
+    text-align:center;
+    font-family:'Courier New', ui-monospace, Menlo, monospace;
+    position:relative;
+    background:#FFFDF8;
+    box-shadow: 3px 3px 0 var(--hairline);
+  }
+  .stat-badge .num{ font-size:32px; font-weight:700; line-height:1; display:block; }
+  .stat-badge .lbl{ font-size:10px; letter-spacing:0.14em; text-transform:uppercase; display:block; margin-top:6px; color:#5a5245; }
+
+  .piano-page .stat-badge{ border-color:var(--brass); color:var(--brass); }
+  .piano-page .stat-badge .num{ color:var(--brass); }
+  .tennis-page .stat-badge{ border-color:var(--court); }
+  .tennis-page .stat-badge .num{ color:var(--court); }
+
+  .fact{
+    background:linear-gradient(120deg, #FFE8D6, #EAE0FB);
+    border-left:4px solid var(--clay);
+    border-radius:6px;
+    padding:20px 24px;
+    font-size:15px;
+    line-height:1.6;
+    margin: 40px 0 0 0;
+    max-width:560px;
+  }
+  .fact strong{ color:var(--clay); }
+
+  /* ---------- Page footer nav (prev/next) ---------- */
+
+  .page-footer-nav{
+    display:flex;
+    justify-content:space-between;
+    margin-top:56px;
+    padding-top:24px;
+    border-top:1px solid var(--hairline);
+    font-family:'Courier New', ui-monospace, Menlo, monospace;
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+  }
+  .page-footer-nav a{ padding:8px 4px; }
+  .page-footer-nav a:hover{ color:var(--clay); }
+
+  footer.site-footer{
+    padding:40px 0 8px 0;
+    font-family: 'Courier New', ui-monospace, Menlo, monospace;
+    font-size:12px;
+    letter-spacing:0.08em;
+    color:var(--hairline);
+    text-transform:uppercase;
+  }
+
+  @media (max-width:560px){
+    section.hobby{ grid-template-columns: 1fr; }
+    .stat-badge{ justify-self:start; display:inline-block; }
+  }
+
+  
+  .page-illustration{
+    max-width:700px;
+    width:100%;
+    height:auto;
+    margin:0 0 40px 0;
+    display:block;
+  }
+
+  :focus-visible{ outline:2px solid var(--clay); outline-offset:3px; }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="site-nav">
+      <a href="index.html">01 · Intro</a>
+      <a href="piano.html">02 · Piano</a>
+      <a href="tennis.html">03 · Tennis</a>
+      <a href="trip.html" class="active">04 · Trip</a>
+      <a href="places.html">05 · Places</a>
+      <a href="blog.html">06 · Blog</a>
+    </nav>
+
+  <div class="page-head">
+    <p class="page-num">Page 4</p>
+    <h1 class="page-title">Yellowstone Trip</h1>
+  </div>
+  <svg class="page-illustration" viewBox="0 0 700 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="tripSky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFD9A0"/>
+      <stop offset="55%" stop-color="#BFE8FF"/>
+      <stop offset="100%" stop-color="#EAF8FF"/>
+    </linearGradient>
+    <linearGradient id="mtnFar" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#9FCBAE"/>
+      <stop offset="100%" stop-color="#6FA483"/>
+    </linearGradient>
+    <linearGradient id="mtnNear" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#4E4460"/>
+      <stop offset="100%" stop-color="#2E2740"/>
+    </linearGradient>
+    <linearGradient id="bisonGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#A9673E"/>
+      <stop offset="100%" stop-color="#6E4527"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF3C4" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#FFF3C4" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="steamBlur" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="700" height="180" fill="url(#tripSky)" rx="10"/>
+  <circle cx="580" cy="45" r="55" fill="url(#sunGlow)"/>
+  <circle cx="580" cy="45" r="20" fill="#FFE9A8"/>
+
+  <polygon points="0,180 100,60 210,180" fill="url(#mtnFar)"/>
+  <polygon points="90,180 110,155 130,180" fill="#fff" opacity="0.7"/>
+  <polygon points="120,180 190,45 280,180" fill="url(#mtnNear)"/>
+  <polygon points="165,70 190,45 215,70 190,90" fill="#fff" opacity="0.85"/>
+
+  <line x1="0" y1="180" x2="700" y2="180" stroke="#DDD3C4" stroke-width="2"/>
+
+  <g filter="url(#steamBlur)" opacity="0.85">
+    <path d="M348 175 C 352 140, 340 120, 350 60 C 360 120, 348 140, 352 175" fill="#ffffff"/>
+  </g>
+  <path d="M330 178 C 335 130, 345 110, 350 55 C 355 110, 365 130, 370 178" fill="none" stroke="#8FD3EE" stroke-width="3"/>
+  <ellipse cx="350" cy="180" rx="26" ry="6" fill="#8FD3EE" opacity="0.5"/>
+
+  <g transform="translate(470,120)">
+    <ellipse cx="4" cy="88" rx="60" ry="10" fill="#000" opacity="0.15"/>
+    <ellipse cx="0" cy="35" rx="58" ry="28" fill="url(#bisonGrad)"/>
+    <circle cx="-50" cy="15" r="20" fill="url(#bisonGrad)"/>
+    <path d="M-68 0 C -74 -10, -62 -16, -58 -6" fill="#3E2A18"/>
+    <path d="M-34 -2 C -28 -12, -40 -18, -44 -8" fill="#3E2A18"/>
+    <circle cx="-56" cy="12" r="2.5" fill="#241C12"/>
+    <line x1="-30" y1="60" x2="-30" y2="78" stroke="url(#bisonGrad)" stroke-width="10" stroke-linecap="round"/>
+    <line x1="30" y1="60" x2="30" y2="78" stroke="url(#bisonGrad)" stroke-width="10" stroke-linecap="round"/>
+  </g>
+</svg>
+  <section class="content" style="display:flex; gap:28px; align-items:flex-start; flex-wrap:wrap; justify-content:space-between;">
+    <div style="flex:1; min-width:240px;">
+      <h2 class="hobby-label" style="font-size:clamp(24px, 4vw, 32px);">August 1 – 8, 2026</h2>
+      <p>
+        I'm heading to Yellowstone! I'm hoping to spot bison, wolves, and maybe even grizzly bears, plus watch the Old Faithful geyser erupt. After that, I'm also going to visit the Grand Canyon.
+      </p>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:16px; flex:0 0 auto;">
+      <img src="trip-photo.jpg" alt="A herd of bison" style="width:220px; max-width:100%; border-radius:12px; border:4px solid #FFFDF8; box-shadow:5px 5px 0 var(--hairline);">
+      <img src="trip-photo-2.jpg" alt="Old Faithful geyser erupting" style="width:220px; max-width:100%; border-radius:12px; border:4px solid #FFFDF8; box-shadow:5px 5px 0 var(--hairline);">
+    </div>
+  </section>
+
+  <div style="margin-top:40px; max-width:640px;">
+    <div style="position:relative; width:100%; padding-top:56.25%; border-radius:12px; overflow:hidden; box-shadow:5px 5px 0 var(--hairline); border:4px solid #FFFDF8;">
+      <iframe
+        src="https://www.youtube.com/embed/cHzqvcJ--fk?si=vQpGxyGCt3zfax9Y"
+        title="YouTube video player"
+        style="position:absolute; top:0; left:0; width:100%; height:100%; border:0;"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen>
+      </iframe>
+    </div>
+  </div>
+
+  <div class="page-footer-nav"><a href="tennis.html">&larr; 03 Tennis</a><a href="places.html">05 Places &rarr;</a></div>
+  <footer class="site-footer">Eric Wu — Built with keys and a racquet</footer>
+</div>
+</body>
+</html>

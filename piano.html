@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eric Wu — Piano</title>
+<style>
+
+  :root{
+    --ivory: #FFF6E9;
+    --ink: #241E33;
+    --court: #1E9E6B;
+    --clay: #FF6B4A;
+    --brass: #FFB627;
+    --hairline: #C9B8D8;
+    --ivory-dim: #FFE8D6;
+    --sky: #5EC8F2;
+    --pink: #FF8FB1;
+    --lilac: #B48CE0;
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+
+  body{
+    margin:0;
+    background: linear-gradient(160deg, #FFC98C 0%, #FF9A76 25%, #3DB4E8 60%, #8B5FBF 100%);
+    background-attachment: fixed;
+    color:var(--ink);
+    font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+
+  a{ color:inherit; text-decoration:none; }
+
+  .wrap{
+    max-width:960px;
+    margin:0 auto;
+    padding:0 28px 40px 28px;
+  }
+
+  /* ---------- Site nav (tabs) ---------- */
+
+  .site-nav{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    padding:28px 0 8px 0;
+  }
+
+  .site-nav a{
+    font-family: 'Courier New', ui-monospace, Menlo, monospace;
+    font-size:12px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    padding:9px 16px;
+    border-radius:999px;
+    background:rgba(255,253,248,0.55);
+    border:2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--hairline);
+    transition: transform 0.12s ease;
+  }
+
+  .site-nav a:hover{ transform:translateY(-2px); }
+
+  .site-nav a.active{
+    background:var(--ink);
+    color:#FFFDF8;
+    border-color:var(--ink);
+  }
+
+  /* ---------- Page header ---------- */
+
+  .page-head{
+    padding:28px 0 8px 0;
+    border-bottom:1px solid var(--hairline);
+    margin-bottom:40px;
+  }
+
+  .page-num{
+    font-family: 'Courier New', ui-monospace, Menlo, monospace;
+    font-size:12px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--court);
+    margin:0 0 10px 0;
+  }
+
+  .page-title{
+    font-size:clamp(34px, 6vw, 56px);
+    line-height:1;
+    margin:0 0 24px 0;
+    font-weight:400;
+  }
+
+  /* ---------- Hero (index page) ---------- */
+
+  .hero-grid{
+    display:grid;
+    grid-template-columns: 1fr 220px;
+    gap:36px;
+    align-items:center;
+  }
+
+  .hero-photo{
+    width:100%;
+    aspect-ratio: 3 / 4;
+    object-fit:cover;
+    border-radius:14px;
+    border:4px solid #FFFDF8;
+    box-shadow: 5px 5px 0 var(--hairline);
+  }
+
+  @media (max-width:600px){
+    .hero-grid{ grid-template-columns: 1fr; }
+    .hero-photo{ max-width:220px; aspect-ratio: 3 / 4; justify-self:start; }
+  }
+
+  h1.name{
+    font-size:clamp(48px, 9vw, 96px);
+    line-height:0.95;
+    margin:0 0 20px 0;
+    letter-spacing:-0.01em;
+    font-weight:400;
+  }
+  h1.name em{ font-style:italic; color:var(--clay); }
+
+  p.tagline{
+    font-size:clamp(17px, 2.4vw, 21px);
+    max-width:520px;
+    line-height:1.55;
+    color:#3d382f;
+    margin:0 0 32px 0;
+  }
+  p.tagline strong{ color:var(--ink); font-weight:700; }
+
+  /* ---------- Signature strip ---------- */
+
+  .signature{ width:100%; display:block; margin: 8px 0 4px 0; }
+  .signature-caption{
+    display:flex; justify-content:space-between;
+    font-family: 'Courier New', ui-monospace, Menlo, monospace;
+    font-size:11px; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--hairline);
+    padding-bottom:40px; border-bottom:1px solid var(--hairline); margin-bottom:40px;
+  }
+  .keyline{ stroke-dasharray:1400; stroke-dashoffset:1400; animation:draw 1.8s ease-out forwards; }
+  @media (prefers-reduced-motion: reduce){ .keyline{ animation:none; stroke-dashoffset:0; } }
+  @keyframes draw{ to{ stroke-dashoffset:0; } }
+
+  /* ---------- Table of contents (index page) ---------- */
+
+  .toc{
+    list-style:none;
+    margin:0 0 48px 0;
+    padding:0;
+    border-top:1px solid var(--hairline);
+  }
+  .toc li{
+    border-bottom:1px solid var(--hairline);
+  }
+  .toc a{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    padding:16px 4px;
+    font-size:19px;
+  }
+  .toc a:hover .toc-title{ color:var(--clay); }
+  .toc-num{
+    font-family:'Courier New', ui-monospace, Menlo, monospace;
+    font-size:13px;
+    color:var(--court);
+    margin-right:16px;
+    flex:0 0 auto;
+  }
+  .toc-title{ flex:1; }
+  .toc-page{
+    font-family:'Courier New', ui-monospace, Menlo, monospace;
+    font-size:13px;
+    color:var(--hairline);
+    flex:0 0 auto;
+  }
+
+  /* ---------- Content sections ---------- */
+
+  section.hobby{
+    display:grid;
+    grid-template-columns: 1fr 148px;
+    gap:32px;
+    align-items:start;
+  }
+
+  .hobby-label{
+    font-family: Georgia, serif;
+    font-size:clamp(28px, 5vw, 40px);
+    margin:0 0 16px 0;
+    display:flex; align-items:center; gap:14px;
+  }
+  .hobby-icon{ flex:0 0 auto; }
+
+  .content p{
+    font-size:17px;
+    line-height:1.7;
+    color:#3d382f;
+    max-width:56ch;
+    margin:0;
+  }
+
+  .stat-badge{
+    justify-self:end;
+    border:2px solid var(--ink);
+    border-radius:12px;
+    padding:14px 10px;
+    text-align:center;
+    font-family:'Courier New', ui-monospace, Menlo, monospace;
+    position:relative;
+    background:#FFFDF8;
+    box-shadow: 3px 3px 0 var(--hairline);
+  }
+  .stat-badge .num{ font-size:32px; font-weight:700; line-height:1; display:block; }
+  .stat-badge .lbl{ font-size:10px; letter-spacing:0.14em; text-transform:uppercase; display:block; margin-top:6px; color:#5a5245; }
+
+  .piano-page .stat-badge{ border-color:var(--brass); color:var(--brass); }
+  .piano-page .stat-badge .num{ color:var(--brass); }
+  .tennis-page .stat-badge{ border-color:var(--court); }
+  .tennis-page .stat-badge .num{ color:var(--court); }
+
+  .fact{
+    background:linear-gradient(120deg, #FFE8D6, #EAE0FB);
+    border-left:4px solid var(--clay);
+    border-radius:6px;
+    padding:20px 24px;
+    font-size:15px;
+    line-height:1.6;
+    margin: 40px 0 0 0;
+    max-width:560px;
+  }
+  .fact strong{ color:var(--clay); }
+
+  /* ---------- Page footer nav (prev/next) ---------- */
+
+  .page-footer-nav{
+    display:flex;
+    justify-content:space-between;
+    margin-top:56px;
+    padding-top:24px;
+    border-top:1px solid var(--hairline);
+    font-family:'Courier New', ui-monospace, Menlo, monospace;
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+  }
+  .page-footer-nav a{ padding:8px 4px; }
+  .page-footer-nav a:hover{ color:var(--clay); }
+
+  footer.site-footer{
+    padding:40px 0 8px 0;
+    font-family: 'Courier New', ui-monospace, Menlo, monospace;
+    font-size:12px;
+    letter-spacing:0.08em;
+    color:var(--hairline);
+    text-transform:uppercase;
+  }
+
+  @media (max-width:560px){
+    section.hobby{ grid-template-columns: 1fr; }
+    .stat-badge{ justify-self:start; display:inline-block; }
+  }
+
+  
+  .page-illustration{
+    max-width:700px;
+    width:100%;
+    height:auto;
+    margin:0 0 40px 0;
+    display:block;
+  }
+
+  :focus-visible{ outline:2px solid var(--clay); outline-offset:3px; }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="site-nav">
+      <a href="index.html">01 · Intro</a>
+      <a href="piano.html" class="active">02 · Piano</a>
+      <a href="tennis.html">03 · Tennis</a>
+      <a href="trip.html">04 · Trip</a>
+      <a href="places.html">05 · Places</a>
+      <a href="blog.html">06 · Blog</a>
+    </nav>
+
+  <div class="page-head">
+    <p class="page-num">Page 2</p>
+    <h1 class="page-title">Piano</h1>
+  </div>
+  <svg class="page-illustration" viewBox="0 0 700 170" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="pianoBody" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3A3140"/>
+      <stop offset="100%" stop-color="#1A1520"/>
+    </linearGradient>
+    <linearGradient id="whiteKey" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#EDE7D8"/>
+    </linearGradient>
+    <linearGradient id="blackKey" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3A3140"/>
+      <stop offset="100%" stop-color="#0F0B14"/>
+    </linearGradient>
+    <filter id="pianoShadow" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+  <ellipse cx="350" cy="150" rx="220" ry="12" fill="#000" opacity="0.12"/>
+  <g filter="url(#pianoShadow)">
+    <rect x="150" y="35" width="400" height="30" rx="4" fill="url(#pianoBody)"/>
+    <rect x="150" y="60" width="400" height="80" fill="url(#whiteKey)"/>
+    <g stroke="#C9BFA8" stroke-width="1.5">
+      <line x1="200" y1="60" x2="200" y2="140"/>
+      <line x1="250" y1="60" x2="250" y2="140"/>
+      <line x1="300" y1="60" x2="300" y2="140"/>
+      <line x1="350" y1="60" x2="350" y2="140"/>
+      <line x1="400" y1="60" x2="400" y2="140"/>
+      <line x1="450" y1="60" x2="450" y2="140"/>
+      <line x1="500" y1="60" x2="500" y2="140"/>
+    </g>
+    <g fill="url(#blackKey)">
+      <rect x="180" y="60" width="14" height="50" rx="1.5"/>
+      <rect x="225" y="60" width="14" height="50" rx="1.5"/>
+      <rect x="320" y="60" width="14" height="50" rx="1.5"/>
+      <rect x="365" y="60" width="14" height="50" rx="1.5"/>
+      <rect x="410" y="60" width="14" height="50" rx="1.5"/>
+      <rect x="480" y="60" width="14" height="50" rx="1.5"/>
+      <rect x="525" y="60" width="14" height="50" rx="1.5"/>
+    </g>
+    <rect x="150" y="35" width="400" height="30" rx="4" fill="#fff" opacity="0.06"/>
+  </g>
+</svg>
+  <section class="hobby piano-page content">
+    <div>
+      <h2 class="hobby-label">
+        <svg class="hobby-icon" width="34" height="34" viewBox="0 0 34 34" fill="none">
+          <rect x="1" y="4" width="32" height="26" rx="1.5" stroke="var(--ink)" stroke-width="2"/>
+          <line x1="8"  y1="4" x2="8"  y2="20" stroke="var(--ink)" stroke-width="2"/>
+          <line x1="15" y1="4" x2="15" y2="20" stroke="var(--ink)" stroke-width="2"/>
+          <line x1="22" y1="4" x2="22" y2="20" stroke="var(--ink)" stroke-width="2"/>
+          <line x1="29" y1="4" x2="29" y2="20" stroke="var(--ink)" stroke-width="2"/>
+        </svg>
+        Piano
+      </h2>
+      <p>I've played piano for three years, and I'm really good at it! Right now I'm playing through five books: Czerny, Kabalevsky, Burgmüller, the Sonatina Album, and Bach. Burgmüller is the hardest one.</p>
+    </div>
+    <div class="stat-badge">
+      <span class="num">03</span>
+      <span class="lbl">Years Playing</span>
+    </div>
+  </section>
+
+  <div style="margin-top:32px;">
+    <img src="piano-photo-2.jpg" alt="An upright piano" style="width:180px; max-width:100%; border-radius:12px; border:4px solid #FFFDF8; box-shadow:5px 5px 0 var(--hairline); display:block;">
+  </div>
+
+  <div class="page-footer-nav"><a href="index.html">&larr; 01 Intro</a><a href="tennis.html">03 Tennis &rarr;</a></div>
+  <footer class="site-footer">Eric Wu — Built with keys and a racquet</footer>
+</div>
+</body>
+</html>

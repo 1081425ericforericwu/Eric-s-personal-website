@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eric Wu — Steam Fair Schedule</title>
+<style>
+
+  :root{
+    --ivory: #FFF6E9;
+    --ink: #241E33;
+    --court: #1E9E6B;
+    --clay: #FF6B4A;
+    --brass: #FFB627;
+    --hairline: #C9B8D8;
+    --ivory-dim: #FFE8D6;
+    --sky: #5EC8F2;
+    --pink: #FF8FB1;
+    --lilac: #B48CE0;
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+
+  body{
+    margin:0;
+    background: linear-gradient(160deg, #FFC98C 0%, #FF9A76 25%, #3DB4E8 60%, #8B5FBF 100%);
+    background-attachment: fixed;
+    color:var(--ink);
+    font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+
+  a{ color:inherit; text-decoration:none; }
+
+  .wrap{
+    max-width:960px;
+    margin:0 auto;
+    padding:0 28px 40px 28px;
+  }
+
+  /* ---------- Site nav (tabs) ---------- */
+
+  .site-nav{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    padding:28px 0 8px 0;
+  }
+
+  .site-nav a{
+    font-family: 'Courier New', ui-monospace, Menlo, monospace;
+    font-size:12px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    padding:9px 16px;
+    border-radius:999px;
+    background:rgba(255,253,248,0.55);
+    border:2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--hairline);
+    transition: transform 0.12s ease;
+  }
+
+  .site-nav a:hover{ transform:translateY(-2px); }
+
+  .site-nav a.active{
+    background:var(--ink);
+    color:#FFFDF8;
+    border-color:var(--ink);
+  }
+
+  /* ---------- Page header ---------- */
+
+  .page-head{
+    padding:28px 0 8px 0;
+    border-bottom:1px solid var(--hairline);
+    margin-bottom:40px;
+  }
+
+  .page-num{
+    font-family: 'Courier New', ui-monospace, Menlo, monospace;
+    font-size:12px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--court);
+    margin:0 0 10px 0;
+  }
+
+  .page-title{
+    font-size:clamp(34px, 6vw, 56px);
+    line-height:1;
+    margin:0 0 24px 0;
+    font-weight:400;
+  }
+
+  .intro{
+    font-size:17px;
+    line-height:1.7;
+    color:#3d382f;
+    max-width:62ch;
+    margin:0 0 36px 0;
+  }
+
+  /* ---------- Mic card ---------- */
+
+  .mic-card{
+    background:#FFFDF8;
+    border:3px solid var(--ink);
+    border-radius:18px;
+    box-shadow: 5px 5px 0 var(--hairline);
+    padding:28px 24px;
+    text-align:center;
+    margin-bottom:28px;
+  }
+
+  .mic-btn{
+    width:96px;
+    height:96px;
+    border-radius:50%;
+    border:3px solid var(--ink);
+    background: linear-gradient(160deg, var(--pink), var(--lilac));
+    font-size:40px;
+    cursor:pointer;
+    box-shadow: 4px 4px 0 var(--hairline);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .mic-btn:hover{ transform:translateY(-2px); }
+  .mic-btn:active{ transform:translateY(1px); box-shadow:2px 2px 0 var(--hairline); }
+
+  .mic-btn.listening{
+    background: linear-gradient(160deg, var(--clay), var(--brass));
+    animation: pulse 1s ease-in-out infinite;
+  }
+
+  @keyframes pulse{
+    0%{ box-shadow: 4px 4px 0 var(--hairline), 0 0 0 0 rgba(255,107,74,0.5); }
+    70%{ box-shadow: 4px 4px 0 var(--hairline), 0 0 0 16px rgba(255,107,74,0); }
+    100%{ box-shadow: 4px 4px 0 var(--hairline), 0 0 0 0 rgba(255,107,74,0); }
+  }
+
+  .mic-status{
+    margin:16px 0 4px 0;
+    font-size:16px;
+    font-weight:700;
+  }
+
+  .mic-live{
+    min-height:22px;
+    font-style:italic;
+    color:#6a6154;
+    font-size:14px;
+  }
+
+  .mic-toast{
+    display:inline-block;
+    margin-top:14px;
+    padding:8px 16px;
+    border-radius:999px;
+    background:var(--ivory-dim);
+    border:2px solid var(--court);
+    color:var(--court);
+    font-size:13px;
+    font-weight:700;
+    opacity:0;
+    transition: opacity 0.2s ease;
+  }
+  .mic-toast.show{ opacity:1; }
+
+  .mic-help{
+    font-family:'Courier New', ui-monospace, Menlo, monospace;
+    font-size:11px;
+    letter-spacing:0.04em;
+    color:var(--hairline);
+    margin-top:14px;
+  }
+
+  .no-support{
+    background:var(--ivory-dim);
+    border:2px dashed var(--clay);
+    border-radius:12px;
+    padding:14px 18px;
+    font-size:14px;
+    margin-bottom:16px;
+    display:none;
+  }
+
+  /* ---------- Type it instead ---------- */
+
+  details.manual{
+    margin-bottom:32px;
+  }
+  details.manual summary{
+    cursor:pointer;
+    font-family:'Courier New', ui-monospace, Menlo, monospace;
+    font-size:12px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--ink);
+    padding:8px 0;
+  }
+  .manual-form{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+    padding:14px 0 4px 0;
+  }
+  .manual-form select, .manual-form input[type="time"], .manual-form input[type="text"]{
+    font-family: Georgia, serif;
+    font-size:14px;
+    padding:8px 10px;
+    border-radius:8px;
+    border:2px solid var(--ink);
+    background:#FFFDF8;
+  }
+  .manual-form input[type="text"]{ flex:1; min-width:180px; }
+  .manual-form button{
+    font-family:'Courier New', ui-monospace, Menlo, monospace;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    padding:9px 16px;
+    border-radius:999px;
+    border:2px solid var(--ink);
+    background:var(--ink);
+    color:#FFFDF8;
+    cursor:pointer;
+  }
+
+  /* ---------- Week grid ---------- */
+
+  .week-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:16px;
+  }
+
+  .clear-week{
+    font-family:'Courier New', ui-monospace, Menlo, monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:var(--clay);
+    background:none;
+    border:none;
+    cursor:pointer;
+    padding:4px;
+  }
+
+  .week-grid{
+    display:grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap:12px;
+    margin-bottom:40px;
+  }
+
+  @media (max-width:800px){
+    .week-grid{ grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width:480px){
+    .week-grid{ grid-template-columns: 1fr; }
+  }
+
+  .day-card{
+    background:#FFFDF8;
+    border:2px solid var(--ink);
+    border-radius:12px;
+    box-shadow: 3px 3px 0 var(--hairline);
+    padding:14px 12px;
+    min-height:140px;
+  }
+
+  .day-card h3{
+    margin:0 0 10px 0;
+    font-size:15px;
+    font-family:'Courier New', ui-monospace, Menlo, monospace;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    border-bottom:1px solid var(--hairline);
+    padding-bottom:8px;
+  }
+
+  .day-card.today h3{ color:var(--clay); }
+
+  .task-item{
+    display:flex;
+    align-items:flex-start;
+    gap:6px;
+    font-size:14px;
+    line-height:1.4;
+    margin-bottom:10px;
+  }
+
+  .task-time{
+    font-family:'Courier New', ui-monospace, Menlo, monospace;
+    font-size:11px;
+    color:var(--court);
+    white-space:nowrap;
+    flex:0 0 auto;
+    padding-top:2px;
+  }
+
+  .task-text{ flex:1; }
+
+  .task-btns{ flex:0 0 auto; display:flex; gap:2px; }
+  .task-btns button{
+    background:none;
+    border:none;
+    cursor:pointer;
+    font-size:12px;
+    opacity:0.6;
+    padding:0 2px;
+  }
+  .task-btns button:hover{ opacity:1; }
+
+  .empty-day{
+    font-size:12px;
+    color:#a89e8c;
+    font-style:italic;
+  }
+
+  /* ---------- Page footer nav ---------- */
+
+  .page-footer-nav{
+    display:flex;
+    justify-content:space-between;
+    margin-top:56px;
+    padding-top:24px;
+    border-top:1px solid var(--hairline);
+    font-family:'Courier New', ui-monospace, Menlo, monospace;
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+  }
+  .page-footer-nav a{ padding:8px 4px; }
+  .page-footer-nav a:hover{ color:var(--clay); }
+
+  footer.site-footer{
+    padding:40px 0 8px 0;
+    font-family: 'Courier New', ui-monospace, Menlo, monospace;
+    font-size:12px;
+    letter-spacing:0.08em;
+    color:var(--hairline);
+    text-transform:uppercase;
+  }
+
+  :focus-visible{ outline:2px solid var(--clay); outline-offset:3px; }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="site-nav">
+    <a href="index.html">01 · Intro</a>
+    <a href="piano.html">02 · Piano</a>
+    <a href="tennis.html">03 · Tennis</a>
+    <a href="trip.html">04 · Trip</a>
+    <a href="places.html">05 · Places</a>
+    <a href="blog.html">06 · Blog</a>
+    <a href="schedule.html" class="active">07 · Schedule</a>
+  </nav>
+
+  <div class="page-head">
+    <p class="page-num">Page 7 · Eric Wu / Personal</p>
+    <h1 class="page-title">Steam Fair Schedule</h1>
+    <p class="intro">This is my talking schedule maker! I tap the microphone and just <strong>say my plan</strong> — like "Monday at 4 PM build my volcano" — and it shows up on my week right away. No typing needed!</p>
+  </div>
+
+  <div id="noSupport" class="no-support">Your browser can't listen yet, but you can still type your plan below!</div>
+
+  <div class="mic-card">
+    <button id="micBtn" class="mic-btn" aria-label="Tap and speak your plan">🎤</button>
+    <p id="micStatus" class="mic-status">Tap the microphone and say your plan!</p>
+    <p id="micLive" class="mic-live"></p>
+    <div id="micToast" class="mic-toast"></div>
+    <p class="mic-help">Try: "Tuesday 3:30 practice piano" or "Friday at 6 build the poster board"</p>
+  </div>
+
+  <details class="manual">
+    <summary>Or type it instead &darr;</summary>
+    <form id="manualForm" class="manual-form">
+      <select id="manualDay">
+        <option>Monday</option>
+        <option>Tuesday</option>
+        <option>Wednesday</option>
+        <option>Thursday</option>
+        <option>Friday</option>
+        <option>Saturday</option>
+        <option>Sunday</option>
+      </select>
+      <input id="manualTime" type="time" required>
+      <input id="manualTask" type="text" placeholder="What are you doing?" required>
+      <button type="submit">Add</button>
+    </form>
+  </details>
+
+  <div class="week-head">
+    <h2 class="page-title" style="font-size:clamp(18px,3vw,22px); margin:0;">My Week</h2>
+    <button id="clearWeek" class="clear-week">Clear whole week</button>
+  </div>
+
+  <div id="weekGrid" class="week-grid"></div>
+
+  <div class="page-footer-nav"><a href="blog.html">&larr; 06 Blog</a><span></span></div>
+  <footer class="site-footer">Eric Wu — Built with keys and a racquet</footer>
+</div>
+
+<script>
+(function(){
+  var DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  var STORAGE_KEY = 'ericSteamFairSchedule';
+
+  function loadItems(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    }catch(e){ return []; }
+  }
+  function saveItems(items){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); }catch(e){}
+  }
+
+  var items = loadItems();
+
+  function todayName(){
+    var jsDay = new Date().getDay(); // 0 = Sunday
+    return DAYS[(jsDay + 6) % 7];
+  }
+
+  function to12Hour(hour24, minute){
+    var period = hour24 >= 12 ? 'PM' : 'AM';
+    var h = hour24 % 12; if (h === 0) h = 12;
+    var m = minute < 10 ? '0' + minute : '' + minute;
+    return h + ':' + m + ' ' + period;
+  }
+
+  // ---------- Speech parsing ----------
+
+  var DAY_WORDS = {
+    monday:'Monday', mon:'Monday',
+    tuesday:'Tuesday', tues:'Tuesday', tue:'Tuesday',
+    wednesday:'Wednesday', wed:'Wednesday', weds:'Wednesday',
+    thursday:'Thursday', thurs:'Thursday', thur:'Thursday', thu:'Thursday',
+    friday:'Friday', fri:'Friday',
+    saturday:'Saturday', sat:'Saturday',
+    sunday:'Sunday', sun:'Sunday'
+  };
+
+  function findDay(text){
+    var lower = text.toLowerCase();
+    if (/\btomorrow\b/.test(lower)){
+      var jsDay = (new Date().getDay() + 1) % 7;
+      return { day: DAYS[(jsDay + 6) % 7], match: 'tomorrow' };
+    }
+    if (/\btoday\b|\btonight\b/.test(lower)){
+      return { day: todayName(), match: /\btoday\b/.test(lower) ? 'today' : 'tonight' };
+    }
+    var words = Object.keys(DAY_WORDS).sort(function(a,b){ return b.length - a.length; });
+    for (var i = 0; i < words.length; i++){
+      var re = new RegExp('\\b' + words[i] + '\\b', 'i');
+      var m = lower.match(re);
+      if (m) return { day: DAY_WORDS[words[i]], match: m[0] };
+    }
+    return null;
+  }
+
+  function guessMeridiem(lower, hour){
+    if (/morning/.test(lower)) { if (hour === 12) hour = 0; }
+    else if (/afternoon|evening|night/.test(lower)) { if (hour < 12) hour += 12; }
+    else if (hour >= 1 && hour <= 7) { hour += 12; }
+    return hour % 24;
+  }
+
+  function findTime(text){
+    var lower = text.toLowerCase();
+
+    if (/\bnoon\b/.test(lower)) return { hour24: 12, minute: 0, match: 'noon' };
+    if (/\bmidnight\b/.test(lower)) return { hour24: 0, minute: 0, match: 'midnight' };
+
+    // e.g. "4:30 pm", "4 pm", "4pm"
+    var re1 = /\b(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)\b/i;
+    var m1 = lower.match(re1);
+    if (m1){
+      var h = parseInt(m1[1], 10) % 12;
+      var min = m1[2] ? parseInt(m1[2], 10) : 0;
+      if (/p/i.test(m1[3])) h += 12;
+      return { hour24: h, minute: min, match: m1[0] };
+    }
+
+    // e.g. "4:30" with no am/pm
+    var re2 = /\b(\d{1,2}):(\d{2})\b/;
+    var m2 = lower.match(re2);
+    if (m2){
+      return { hour24: guessMeridiem(lower, parseInt(m2[1], 10)), minute: parseInt(m2[2], 10), match: m2[0] };
+    }
+
+    // e.g. "4 o'clock", "4 o clock", "4oclock"
+    var re3 = /\b(\d{1,2})\s*o'?\s?clock\b/;
+    var m3 = lower.match(re3);
+    if (m3){
+      return { hour24: guessMeridiem(lower, parseInt(m3[1], 10)), minute: 0, match: m3[0] };
+    }
+
+    // fallback: "at 4", "by 4", "around 4"
+    var re4 = /\b(?:at|by|around)\s+(\d{1,2})\b/;
+    var m4 = lower.match(re4);
+    if (m4){
+      return { hour24: guessMeridiem(lower, parseInt(m4[1], 10)), minute: 0, match: m4[0] };
+    }
+
+    return null;
+  }
+
+  var LEADING_FILLERS = ['and then','and','so','then',"i'm going to","i am going to","i'm gonna","i am gonna","i'll","i will",
+    'morning','afternoon','evening','night',"o'clock",'on','at','by','around','for','to','do','is'];
+  var TRAILING_FILLERS = ['on','at','by','around','for','to','and','so','then'];
+
+  function escapeRegex(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+  function extractTask(text, dayMatch, timeMatch){
+    var cleaned = text;
+    if (dayMatch) cleaned = cleaned.replace(new RegExp('\\b' + escapeRegex(dayMatch) + '\\b', 'i'), ' ');
+    if (timeMatch) cleaned = cleaned.replace(new RegExp(escapeRegex(timeMatch), 'i'), ' ');
+    cleaned = cleaned.replace(/\s+/g, ' ').trim();
+
+    var changed = true;
+    while (changed){
+      changed = false;
+      for (var i = 0; i < LEADING_FILLERS.length; i++){
+        var reStart = new RegExp('^' + escapeRegex(LEADING_FILLERS[i]) + '\\b\\s*', 'i');
+        if (reStart.test(cleaned)){ cleaned = cleaned.replace(reStart, '').trim(); changed = true; }
+      }
+      for (var j = 0; j < TRAILING_FILLERS.length; j++){
+        var reEnd = new RegExp('\\s*\\b' + escapeRegex(TRAILING_FILLERS[j]) + '$', 'i');
+        if (reEnd.test(cleaned)){ cleaned = cleaned.replace(reEnd, '').trim(); changed = true; }
+      }
+    }
+
+    if (!cleaned) cleaned = 'Something fun!';
+    return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+  }
+
+  function parseSpokenText(text){
+    var dayResult = findDay(text);
+    var timeResult = findTime(text);
+    var day = dayResult ? dayResult.day : todayName();
+    var task = extractTask(text, dayResult ? dayResult.match : null, timeResult ? timeResult.match : null);
+    return {
+      day: day,
+      hour24: timeResult ? timeResult.hour24 : null,
+      minute: timeResult ? timeResult.minute : 0,
+      task: task
+    };
+  }
+
+  // ---------- Rendering ----------
+
+  var weekGrid = document.getElementById('weekGrid');
+
+  function render(){
+    weekGrid.innerHTML = '';
+    var today = todayName();
+    DAYS.forEach(function(day){
+      var card = document.createElement('div');
+      card.className = 'day-card' + (day === today ? ' today' : '');
+
+      var h3 = document.createElement('h3');
+      h3.textContent = day;
+      card.appendChild(h3);
+
+      var dayItems = items.filter(function(it){ return it.day === day; });
+      dayItems.sort(function(a,b){
+        var ah = a.hour24 === null ? 99 : a.hour24, bh = b.hour24 === null ? 99 : b.hour24;
+        if (ah !== bh) return ah - bh;
+        return (a.minute||0) - (b.minute||0);
+      });
+
+      if (dayItems.length === 0){
+        var empty = document.createElement('p');
+        empty.className = 'empty-day';
+        empty.textContent = 'Nothing yet!';
+        card.appendChild(empty);
+      } else {
+        dayItems.forEach(function(it){
+          var row = document.createElement('div');
+          row.className = 'task-item';
+
+          var time = document.createElement('span');
+          time.className = 'task-time';
+          time.textContent = it.hour24 === null ? 'Anytime' : to12Hour(it.hour24, it.minute||0);
+          row.appendChild(time);
+
+          var task = document.createElement('span');
+          task.className = 'task-text';
+          task.textContent = it.task;
+          row.appendChild(task);
+
+          var btns = document.createElement('span');
+          btns.className = 'task-btns';
+
+          var editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.title = 'Edit';
+          editBtn.textContent = '✎';
+          editBtn.addEventListener('click', function(){ editItem(it.id); });
+          btns.appendChild(editBtn);
+
+          var delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.title = 'Delete';
+          delBtn.textContent = '✕';
+          delBtn.addEventListener('click', function(){ deleteItem(it.id); });
+          btns.appendChild(delBtn);
+
+          row.appendChild(btns);
+          card.appendChild(row);
+        });
+      }
+
+      weekGrid.appendChild(card);
+    });
+  }
+
+  function addItem(parsed, raw){
+    var item = {
+      id: Date.now() + '-' + Math.random().toString(36).slice(2),
+      day: parsed.day,
+      hour24: parsed.hour24,
+      minute: parsed.minute,
+      task: parsed.task,
+      raw: raw
+    };
+    items.push(item);
+    saveItems(items);
+    render();
+    return item;
+  }
+
+  function deleteItem(id){
+    items = items.filter(function(it){ return it.id !== id; });
+    saveItems(items);
+    render();
+  }
+
+  function editItem(id){
+    var it = items.find(function(x){ return x.id === id; });
+    if (!it) return;
+    var current = it.day + ' ' + (it.hour24 === null ? '' : to12Hour(it.hour24, it.minute||0)) + ' ' + it.task;
+    var updated = window.prompt('Edit your plan (day, time, task):', current);
+    if (updated === null) return;
+    var parsed = parseSpokenText(updated);
+    it.day = parsed.day;
+    it.hour24 = parsed.hour24;
+    it.minute = parsed.minute;
+    it.task = parsed.task;
+    saveItems(items);
+    render();
+  }
+
+  document.getElementById('clearWeek').addEventListener('click', function(){
+    if (items.length === 0) return;
+    if (window.confirm('Clear your whole week? This cannot be undone.')){
+      items = [];
+      saveItems(items);
+      render();
+    }
+  });
+
+  document.getElementById('manualForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var day = document.getElementById('manualDay').value;
+    var timeVal = document.getElementById('manualTime').value; // "HH:MM"
+    var task = document.getElementById('manualTask').value.trim();
+    if (!task) return;
+    var parts = timeVal.split(':');
+    addItem({ day: day, hour24: parseInt(parts[0],10), minute: parseInt(parts[1],10), task: task.charAt(0).toUpperCase()+task.slice(1) }, task);
+    document.getElementById('manualTask').value = '';
+  });
+
+  render();
+
+  // ---------- Speech recognition ----------
+
+  var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var micBtn = document.getElementById('micBtn');
+  var micStatus = document.getElementById('micStatus');
+  var micLive = document.getElementById('micLive');
+  var micToast = document.getElementById('micToast');
+  var listening = false;
+
+  function showToast(msg){
+    micToast.textContent = msg;
+    micToast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function(){ micToast.classList.remove('show'); }, 3200);
+  }
+
+  function speakBack(msg){
+    if (!window.speechSynthesis) return;
+    try{
+      var utter = new SpeechSynthesisUtterance(msg);
+      utter.rate = 1.05;
+      window.speechSynthesis.speak(utter);
+    }catch(e){}
+  }
+
+  if (!SpeechRecognition){
+    document.getElementById('noSupport').style.display = 'block';
+    micBtn.disabled = true;
+    micBtn.style.opacity = '0.4';
+    micStatus.textContent = 'Speech isn\'t supported here — type your plan below!';
+  } else {
+    var recognition = new SpeechRecognition();
+    recognition.lang = 'en-US';
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = function(){
+      listening = true;
+      micBtn.classList.add('listening');
+      micStatus.textContent = 'Listening… say your plan!';
+      micLive.textContent = '';
+    };
+
+    recognition.onresult = function(e){
+      var interim = '', final = '';
+      for (var i = e.resultIndex; i < e.results.length; i++){
+        var t = e.results[i][0].transcript;
+        if (e.results[i].isFinal) final += t; else interim += t;
+      }
+      micLive.textContent = (final + interim).trim();
+      if (final.trim()){
+        var parsed = parseSpokenText(final.trim());
+        addItem(parsed, final.trim());
+        var timeStr = parsed.hour24 === null ? 'sometime' : to12Hour(parsed.hour24, parsed.minute);
+        micStatus.textContent = 'Got it!';
+        showToast('Added: ' + parsed.day + ' ' + timeStr + ' — ' + parsed.task);
+        speakBack('Got it! ' + parsed.day + ' at ' + timeStr + ': ' + parsed.task);
+      }
+    };
+
+    recognition.onerror = function(){
+      micStatus.textContent = 'I couldn\'t hear that — try again!';
+    };
+
+    recognition.onend = function(){
+      listening = false;
+      micBtn.classList.remove('listening');
+      if (micStatus.textContent === 'Listening… say your plan!'){
+        micStatus.textContent = 'Tap the microphone and say your plan!';
+      }
+    };
+
+    micBtn.addEventListener('click', function(){
+      if (listening){ recognition.stop(); return; }
+      try{ recognition.start(); }catch(e){}
+    });
+  }
+})();
+</script>
+</body>
+</html>
